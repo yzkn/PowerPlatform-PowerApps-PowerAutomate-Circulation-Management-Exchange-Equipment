@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>yaa_todoroki_a9d24</Name>
+  <AppVersion>2022-03-31T12:50:35Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.22022.23.0</CreatedByClientVersion>
+  <MinClientVersion>3.22022.23.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","sienaVersion":"2fb0f3be-b0a2-47d2-b097-b65889fac974","deviceCapabilities":"","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","publisherVersion":"3.22022.23","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
+  <DisplayName>Todoroki</DisplayName>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{"0852592e-6212-40a1-b498-9021cd91a1ce":{"id":"/providers/microsoft.powerapps/apis/shared_office365","displayName":"Office 365 Outlook","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1566/1.0.1566.2741/office365/icon.png","dataSources":["Office365Outlook"],"dependencies":[],"dependents":["10951049-e36b-46d8-9b1c-da397b229d86","2057f176-a0a9-4b3b-8efb-3ec18b4f792a"],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["CalendarGetTables","V2CalendarPostItem","FindMeetingTimes","GetRoomLists","GetRooms","GetRoomsInRoomList"]},"34e04d6f-c11e-4ec6-bc29-8eec0112abcc":{"id":"/providers/microsoft.powerapps/apis/shared_office365users","displayName":"Office 365 ユーザー","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1563/1.0.1563.2732/office365users/icon.png","dataSources":["Office365ユーザー"],"dependencies":[],"dependents":["7b0f6c52-9d0e-4c1b-8a55-3f1de0a7c9b4"],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["SearchUserV2","MyProfileV2","SearchUser"]},"10951049-e36b-46d8-9b1c-da397b229d86":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"ロジック フロー","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1534/1.0.1534.2605/logicflows/icon.png","dataSources":["GetRooms"],"dependencies":["0852592e-6212-40a1-b498-9021cd91a1ce"],"dependents":[],"parameterHints":{"workflowName":{"value":"a9c5b742-58af-ec11-983f-000d3a4142af"},"workflowEntityId":{"value":"a9c5b742-58af-ec11-983f-000d3a4142af"},"0852592e-6212-40a1-b498-9021cd91a1ce":{"value":"shared_office365"}},"parameterHintsV2":{"workflowName":{"value":"a9c5b742-58af-ec11-983f-000d3a4142af"},"workflowEntityId":{"value":"a9c5b742-58af-ec11-983f-000d3a4142af"},"shared_office365":{"value":"0852592e-6212-40a1-b498-9021cd91a1ce"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]},"7b0f6c52-9d0e-4c1b-8a55-3f1de0a7c9b4":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"ロジック フロー","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1534/1.0.1534.2605/logicflows/icon.png","dataSources":["GetEquipments"],"dependencies":["34e04d6f-c11e-4ec6-bc29-8eec0112abcc"],"dependents":[],"parameterHints":{"workflowName":{"value":"1374d81c-56af-ec11-983f-000d3a4142af"},"workflowEntityId":{"value":"1374d81c-56af-ec11-983f-000d3a4142af"},"34e04d6f-c11e-4ec6-bc29-8eec0112abcc":{"value":"shared_office365users"}},"parameterHintsV2":{"workflowName":{"value":"1374d81c-56af-ec11-983f-000d3a4142af"},"workflowEntityId":{"value":"1374d81c-56af-ec11-983f-000d3a4142af"},"shared_office365users":{"value":"34e04d6f-c11e-4ec6-bc29-8eec0112abcc"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]},"2057f176-a0a9-4b3b-8efb-3ec18b4f792a":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"ロジック フロー","iconUri":"https://connectoricons-prod.azureedge.net/releases/v1.0.1534/1.0.1534.2605/logicflows/icon.png","dataSources":["GetSchedules"],"dependencies":["0852592e-6212-40a1-b498-9021cd91a1ce"],"dependents":[],"parameterHints":{"workflowName":{"value":"e5aeafcf-5daf-ec11-983f-000d3a4142af"},"workflowEntityId":{"value":"e5aeafcf-5daf-ec11-983f-000d3a4142af"},"0852592e-6212-40a1-b498-9021cd91a1ce":{"value":"shared_office365"}},"parameterHintsV2":{"workflowName":{"value":"e5aeafcf-5daf-ec11-983f-000d3a4142af"},"workflowEntityId":{"value":"e5aeafcf-5daf-ec11-983f-000d3a4142af"},"shared_office365":{"value":"0852592e-6212-40a1-b498-9021cd91a1ce"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]}}</ConnectionReferences>
+  <DatabaseReferences>{}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>0</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/yaa_todoroki_a9d24_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/yaa_todoroki_a9d24_DocumentUri.msapp</DocumentUri>
+</CanvasApp>
