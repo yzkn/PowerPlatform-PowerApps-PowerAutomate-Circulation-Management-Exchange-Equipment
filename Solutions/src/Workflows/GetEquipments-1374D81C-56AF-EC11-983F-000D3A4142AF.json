@@ -1,0 +1,215 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365users": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "yaa_sharedoffice365users_todoroki"
+        },
+        "api": {
+          "name": "shared_office365users"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Todoroki 備品の検索語 (yaa_todoroki_equipmentkeyword)": {
+          "defaultValue": "equipment",
+          "type": "String",
+          "metadata": {
+            "schemaName": "yaa_todoroki_equipmentkeyword",
+            "description": "備品のメールボックスを探す検索語。表示名・メールアドレスなどの先頭と照合する"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "fbd569e1-7c59-43bf-923f-255c10bf3ab1"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "取得": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "ユーザーの検索_(V2)": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365users",
+                  "operationId": "SearchUserV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365users"
+                },
+                "parameters": {
+                  "searchTerm": "@parameters('Todoroki 備品の検索語 (yaa_todoroki_equipmentkeyword)')",
+                  "top": 999
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "メールアドレスのあるものに絞る": {
+              "runAfter": {
+                "ユーザーの検索_(V2)": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('ユーザーの検索_(V2)')?['body/value']",
+                "where": "@not(empty(item()?['Mail']))"
+              }
+            },
+            "名前とアドレスを選ぶ": {
+              "runAfter": {
+                "メールアドレスのあるものに絞る": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('メールアドレスのあるものに絞る')",
+                "select": {
+                  "name": "@coalesce(item()?['DisplayName'], item()?['Mail'])",
+                  "address": "@item()?['Mail']"
+                }
+              }
+            }
+          }
+        },
+        "結果を応答する": {
+          "runAfter": {
+            "取得": [
+              "Succeeded"
+            ]
+          },
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "errorMessage": "",
+              "items": "@body('名前とアドレスを選ぶ')"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errorMessage": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "errorMessage",
+                "items"
+              ]
+            }
+          }
+        },
+        "失敗を応答する": {
+          "runAfter": {
+            "取得": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "errorMessage": "備品を取得できませんでした。",
+              "items": []
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errorMessage": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "errorMessage",
+                "items"
+              ]
+            }
+          }
+        },
+        "失敗で終了する": {
+          "runAfter": {
+            "失敗を応答する": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "備品を取得できませんでした。"
+            }
+          }
+        }
+      },
+      "outputs": {}
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

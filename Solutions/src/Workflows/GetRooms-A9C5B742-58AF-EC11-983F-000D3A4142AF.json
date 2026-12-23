@@ -1,0 +1,261 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "yaa_sharedoffice365_todoroki"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "8b6bce48-8300-4410-bac9-c18287cb433b"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "変数を初期化する": {
+          "runAfter": {},
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Rooms",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "取得": {
+          "runAfter": {
+            "変数を初期化する": [
+              "Succeeded"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "会議室の一覧を取得_(V2)": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "GetRoomLists_V2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {},
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "会議室の一覧ごと": {
+              "runAfter": {
+                "会議室の一覧を取得_(V2)": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('会議室の一覧を取得_(V2)')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "会議室の一覧から会議室を取得_(V2)": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "GetRoomsInRoomList_V2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "room_list": "@items('会議室の一覧ごと')?['address']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "重複を除いて合わせる": {
+                  "runAfter": {
+                    "会議室の一覧から会議室を取得_(V2)": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Compose",
+                  "inputs": "@union(variables('Rooms'), outputs('会議室の一覧から会議室を取得_(V2)')?['body/value'])"
+                },
+                "Rooms_を更新する": {
+                  "runAfter": {
+                    "重複を除いて合わせる": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "Rooms",
+                    "value": "@outputs('重複を除いて合わせる')"
+                  }
+                }
+              }
+            },
+            "名前とアドレスを選ぶ": {
+              "runAfter": {
+                "会議室の一覧ごと": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@variables('Rooms')",
+                "select": {
+                  "name": "@coalesce(item()?['name'], item()?['address'], '')",
+                  "address": "@coalesce(item()?['address'], '')"
+                }
+              }
+            }
+          }
+        },
+        "結果を応答する": {
+          "runAfter": {
+            "取得": [
+              "Succeeded"
+            ]
+          },
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "errorMessage": "",
+              "items": "@body('名前とアドレスを選ぶ')"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errorMessage": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "errorMessage",
+                "items"
+              ]
+            }
+          }
+        },
+        "失敗を応答する": {
+          "runAfter": {
+            "取得": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "errorMessage": "会議室を取得できませんでした。",
+              "items": []
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errorMessage": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "errorMessage",
+                "items"
+              ]
+            }
+          }
+        },
+        "失敗で終了する": {
+          "runAfter": {
+            "失敗を応答する": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "message": "会議室を取得できませんでした。"
+            }
+          }
+        }
+      },
+      "outputs": {}
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

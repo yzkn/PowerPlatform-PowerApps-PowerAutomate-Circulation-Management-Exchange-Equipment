@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="yaa_todoroki_equipmentkeyword">
+  <defaultvalue>equipment</defaultvalue>
+  <description default="備品のメールボックスを探す検索語。表示名・メールアドレスなどの先頭と照合する">
+    <label description="備品のメールボックスを探す検索語。表示名・メールアドレスなどの先頭と照合する" languagecode="1041" />
+  </description>
+  <displayname default="Todoroki 備品の検索語">
+    <label description="Todoroki 備品の検索語" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>
